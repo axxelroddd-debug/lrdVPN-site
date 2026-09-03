@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>lrdvpn — приватность и безопасность в сети</title>
+<meta name="description" content="lrdvpn — шифрование интернет-трафика для приватности и безопасности. Собственная инфраструктура, 20 серверов, ноль логов, 3 дня бесплатно.">
+<meta property="og:title" content="lrdvpn — твой трафик только твой">
+<meta property="og:description" content="Шифрование трафика, собственные серверы, ноль логов активности. 3 дня бесплатно.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://lrdvpn.shop/og.jpg">
+<meta property="og:url" content="https://lrdvpn.shop/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&display=swap">
+<style>
+:root{
+  --paper:#FFFFFF;
+  --bone:#F2F3F0;
+  --ink:#0A0B08;
+  --ink-2:#54574C;
+  --ink-3:#87897C;
+  --line:#E4E5DE;
+  --lime:#D6FC6E;         /* акцент-заливка и маркер — на нём тёмный текст */
+  --lime-deep:#C2F04A;    /* ховер кнопок */
+  --lime-on:#233310;      /* текст на лаймовых заливках */
+  --green-ink:#4F8A00;    /* глубокий зелёный для мелких акцентов на белом */
+  --lime-bright:#D6FC6E;  /* акценты на чёрных поверхностях */
+  --night:#0B0C09;
+  --night-2:#17180F;
+  --night-ink:#F5F6EF;
+  --night-soft:#9A9C8E;
+  --night-line:#26271C;
+  --shadow-card:0 2px 4px rgba(10,11,8,.05), 0 22px 50px -28px rgba(10,11,8,.5);
+  --shadow-btn:0 1px 2px rgba(10,11,8,.12), 0 10px 24px -14px rgba(10,11,8,.55);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Golos Text",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font-size:17px; line-height:1.55; font-weight:500;
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+.wrap{max-width:1120px; margin:0 auto; padding:0 22px}
+a{color:inherit}
+h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; text-wrap:balance}
+.mark{background:var(--lime); color:var(--lime-on); box-decoration-break:clone; -webkit-box-decoration-break:clone; padding:.08em .2em; margin:0 -.05em; border-radius:4px}
+
+.btn{display:inline-flex; align-items:center; gap:11px; font-weight:700; font-size:17px;
+  text-decoration:none; padding:16px 28px; border-radius:100px; letter-spacing:-.01em;
+  transition:transform .14s cubic-bezier(.2,.8,.2,1), background .16s, color .16s; cursor:pointer; border:0}
+.btn svg{width:19px; height:19px; flex:none}
+.btn-dark{background:var(--ink); color:var(--paper); box-shadow:var(--shadow-btn)}
+.btn-dark:hover{transform:translateY(-2px)}
+.btn-lime{background:var(--lime); color:var(--lime-on)}
+.btn-lime:hover{transform:translateY(-2px); background:var(--lime-deep)}
+.btn-line{background:transparent; color:var(--ink); border:1.5px solid var(--ink)}
+.btn-line:hover{background:var(--ink); color:var(--paper)}
+.btn-paper{background:var(--paper); color:var(--ink)}
+.btn-paper:hover{transform:translateY(-2px)}
+
+.top{position:sticky; top:0; z-index:30; background:color-mix(in srgb,var(--paper) 90%,transparent);
+  backdrop-filter:saturate(1.2) blur(8px); border-bottom:1px solid var(--line)}
+.top-in{max-width:1120px; margin:0 auto; padding:14px 22px; display:flex; align-items:center; gap:18px}
+.word{font-weight:900; font-size:21px; letter-spacing:-.05em}
+.word .dot{color:var(--green-ink)}
+.top nav{margin-left:auto; display:flex; gap:26px; align-items:center}
+.top nav a.nl{color:var(--ink-2); text-decoration:none; font-weight:600; font-size:15px}
+.top nav a.nl:hover{color:var(--ink)}
+.top .btn{padding:10px 20px; font-size:15px}
+@media(max-width:680px){.top nav a.nl{display:none}}
+
+.hero{padding:84px 0 48px; position:relative}
+.hero h1{font-size:clamp(44px,9vw,96px); font-weight:800; letter-spacing:-.02em; line-height:1.12}
+.hero .lede{font-size:clamp(18px,2.3vw,23px); color:var(--ink-2); max-width:46ch; margin:38px 0 0; font-weight:500; line-height:1.5}
+.hero-cta{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:40px}
+.hero-free{margin-top:24px; font-size:15px; color:var(--ink-2); font-weight:600}
+.hero-free .tag{background:var(--lime); color:var(--lime-on); font-weight:700; padding:2px 9px; border-radius:6px; margin-right:2px}
+
+.status{background:var(--night); color:var(--night-ink); border-radius:26px; padding:28px 30px 26px;
+  margin-top:72px; box-shadow:var(--shadow-card); max-width:560px}
+.status-top{display:flex; align-items:center; gap:11px; font-size:13px; font-weight:700;
+  letter-spacing:.06em; text-transform:uppercase; color:var(--night-soft)}
+.status-top .lock{width:30px; height:30px; border-radius:9px; background:var(--night-2); display:flex; align-items:center; justify-content:center}
+.status-top .lock svg{width:16px; height:16px; stroke:var(--lime-bright); fill:none; stroke-width:2}
+.status-top .live{margin-left:auto; display:inline-flex; align-items:center; gap:7px; color:var(--night-ink)}
+.status-top .live .d{width:8px; height:8px; border-radius:50%; background:var(--lime-bright); box-shadow:0 0 0 0 rgba(214,252,110,.6); animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(214,252,110,.5)}70%{box-shadow:0 0 0 9px rgba(214,252,110,0)}100%{box-shadow:0 0 0 0 rgba(214,252,110,0)}}
+.status .big{font-size:clamp(38px,6.5vw,56px); font-weight:800; letter-spacing:-.02em; margin:18px 0 6px; line-height:1.02}
+.status .cap{color:var(--night-soft); font-size:15px; font-weight:500; max-width:40ch}
+.status .chips{display:flex; flex-wrap:wrap; gap:9px; margin-top:22px}
+.status .chip{background:var(--night-2); border-radius:100px; padding:9px 16px; font-size:14px; font-weight:600}
+.status .chip b{color:var(--lime-bright)}
+
+section{padding:88px 0}
+h2{font-size:clamp(29px,4.6vw,50px); font-weight:800; letter-spacing:-.022em; line-height:1.08; max-width:17ch}
+.h2-sub{font-size:19px; color:var(--ink-2); max-width:52ch; margin:22px 0 0; font-weight:500; line-height:1.5}
+
+.bento{display:grid; grid-template-columns:repeat(6,1fr); gap:16px; margin-top:52px}
+.tile{border-radius:22px; padding:30px; border:1px solid var(--line); background:var(--paper); display:flex; flex-direction:column; justify-content:space-between; min-height:220px}
+.tile h3{font-size:25px; font-weight:800; letter-spacing:-.018em; line-height:1.08}
+.tile p{margin:14px 0 0; color:var(--ink-2); font-size:15.5px; font-weight:500; line-height:1.5}
+.tile .ic{width:40px; height:40px; border-radius:11px; background:var(--bone); display:flex; align-items:center; justify-content:center; margin-bottom:20px}
+.tile .ic svg{width:21px; height:21px; stroke:var(--ink); fill:none; stroke-width:1.9}
+.tile.dark{background:var(--night); color:var(--night-ink); border-color:var(--night)}
+.tile.dark p{color:var(--night-soft)}
+.tile.dark .ic{background:var(--night-2)} .tile.dark .ic svg{stroke:var(--lime-bright)}
+.tile.lime{background:var(--lime); border-color:var(--lime); color:var(--lime-on)}
+.tile.lime p{color:#3B4A1E}
+.tile.lime .ic{background:rgba(10,11,8,.10)} .tile.lime .ic svg{stroke:var(--lime-on)}
+.t-wide{grid-column:span 3} .t-third{grid-column:span 2}
+.tile.hero-tile h3{font-size:clamp(28px,3.6vw,40px)}
+@media(max-width:820px){
+  .bento{grid-template-columns:1fr 1fr}
+  .t-wide,.t-third{grid-column:span 1}
+  .t-wide{grid-column:span 2}
+}
+@media(max-width:520px){.bento{grid-template-columns:1fr}.t-wide{grid-column:span 1}}
+
+.uses{background:var(--bone)}
+.use-grid{display:grid; grid-template-columns:1fr 1fr; gap:0 56px; margin-top:44px}
+@media(max-width:720px){.use-grid{grid-template-columns:1fr}}
+.use{padding:26px 0; border-top:2px solid var(--ink); display:flex; gap:18px; align-items:baseline}
+.use .num{font-weight:800; font-size:15px; letter-spacing:0; color:var(--green-ink); flex:none; width:24px}
+.use h3{font-size:21px; font-weight:800; letter-spacing:-.012em}
+.use p{margin:5px 0 0; color:var(--ink-2); font-size:15.5px; font-weight:500}
+
+.price-top{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px}
+.price-note{font-size:15px; color:var(--ink-2); font-weight:600}
+.plans{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:44px}
+@media(max-width:900px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:460px){.plans{grid-template-columns:1fr}}
+.plan{border:1px solid var(--line); border-radius:20px; padding:24px 20px; background:var(--paper); position:relative}
+.plan.best{background:var(--night); color:var(--night-ink); border-color:var(--night)}
+.plan .tag{position:absolute; top:-12px; left:20px; background:var(--lime); color:var(--lime-on); font-weight:800; font-size:12px; letter-spacing:-.01em; padding:5px 12px; border-radius:100px}
+.plan .per{font-weight:700; font-size:16px; letter-spacing:-.02em}
+.plan .amt{font-weight:800; font-size:37px; letter-spacing:-.022em; margin:18px 0 3px; line-height:1}
+.plan .amt span{font-size:19px; font-weight:700}
+.plan .mo{font-size:14px; color:var(--ink-3); font-weight:600}
+.plan.best .mo{color:var(--night-soft)}
+.plan .off{margin-top:12px; display:inline-block; font-weight:800; font-size:13px; color:var(--lime-on); background:var(--lime); padding:3px 10px; border-radius:100px}
+.plan .off.zero{background:transparent; color:transparent; user-select:none}
+.price-foot{display:flex; flex-wrap:wrap; gap:12px 14px; margin-top:30px}
+.pf{display:inline-flex; align-items:center; gap:9px; background:var(--bone); border-radius:100px; padding:10px 17px; font-size:14.5px; font-weight:600}
+.pf svg{width:16px;height:16px;stroke:var(--green-ink);fill:none;stroke-width:2.6; flex:none}
+
+.privacy{background:var(--night); color:var(--night-ink)}
+.privacy h2{color:var(--night-ink); max-width:20ch}
+.privacy .lede{color:var(--night-soft); font-size:19px; max-width:60ch; margin:20px 0 0; font-weight:500}
+.privacy .mark{background:var(--lime); color:var(--lime-on)}
+.pp-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:44px}
+@media(max-width:720px){.pp-grid{grid-template-columns:1fr}}
+.pp{border:1px solid var(--night-line); border-radius:18px; padding:24px}
+.pp .ic{width:38px;height:38px;border-radius:10px;background:var(--night-2);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.pp .ic svg{width:20px;height:20px;stroke:var(--lime-bright);fill:none;stroke-width:2}
+.pp h3{font-size:19px; font-weight:800; letter-spacing:-.02em}
+.pp p{margin:8px 0 0; color:var(--night-soft); font-size:15px; font-weight:500}
+
+.faq-wrap{margin-top:44px; border-top:2px solid var(--ink)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer; padding:26px 0; font-weight:800; font-size:20px; letter-spacing:-.012em;
+  list-style:none; display:flex; justify-content:space-between; gap:18px; align-items:center}
+summary::-webkit-details-marker{display:none}
+summary .pm{flex:none; width:30px; height:30px; border-radius:50%; background:var(--bone); display:flex; align-items:center; justify-content:center; transition:background .18s}
+summary .pm svg{width:15px;height:15px;stroke:var(--ink);stroke-width:2.4;fill:none; transition:transform .2s}
+details[open] summary .pm{background:var(--lime)}
+details[open] summary .pm svg{transform:rotate(45deg); stroke:var(--lime-on)}
+details .ans{margin:0 0 24px; color:var(--ink-2); font-size:16px; font-weight:500; max-width:74ch; line-height:1.55}
+
+.final{background:var(--lime); text-align:center}
+.final h2{max-width:16ch; margin:0 auto; font-size:clamp(34px,6vw,64px); color:var(--ink)}
+.final p{color:var(--lime-on); font-size:19px; font-weight:600; margin:18px auto 32px; max-width:40ch}
+
+footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
+.foot-in{display:flex; flex-wrap:wrap; gap:26px; justify-content:space-between; align-items:flex-start}
+.foot-in .word{color:var(--night-ink); font-size:26px}
+.foot-nav{display:flex; flex-wrap:wrap; gap:10px 22px}
+.foot-nav a{color:var(--night-soft); text-decoration:none; font-weight:600; font-size:15px}
+.foot-nav a:hover{color:var(--night-ink)}
+.foot-legal{margin-top:30px; font-size:13px; color:var(--night-soft); max-width:66ch; line-height:1.6; font-weight:500}
+:focus-visible{outline:3px solid var(--green-ink); outline-offset:3px; border-radius:6px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important; scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div class="top-in">
+    <span class="word">lrdvpn<span class="dot">.</span></span>
+    <nav>
+      <a class="nl" href="#what">Возможности</a>
+      <a class="nl" href="#pricing">Цены</a>
+      <a class="nl" href="#faq">Вопросы</a>
+      <a class="btn btn-dark" href="https://t.me/lrdVPN_xbot">Открыть в Telegram</a>
+    </nav>
+  </div>
+</div>
+
+<header class="hero wrap">
+  <h1>Твой трафик —<br><span class="mark">только твой.</span></h1>
+  <p class="lede">Шифрование для тех, кто ценит приватность. Без логов активности, без рекламы, на собственных серверах.</p>
+  <div class="hero-cta">
+    <a class="btn btn-dark" href="https://t.me/lrdVPN_xbot">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3l-3.3 15.6c-.25 1.1-.9 1.37-1.83.85l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1 .5l.36-5.15L18.1 6.2c.4-.36-.09-.56-.62-.2L6.5 13.06l-4.98-1.56c-1.08-.34-1.1-1.08.23-1.6l19.46-7.5c.9-.33 1.69.2 1.4 1.6z"/></svg>
+      Открыть в Telegram
+    </a>
+    <a class="btn btn-line" href="#pricing">Тарифы</a>
+  </div>
+  <p class="hero-free"><span class="tag">3 дня бесплатно</span> новым пользователям — без карты и автосписаний.</p>
+
+  <div class="status">
+    <div class="status-top">
+      <span class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
+      Соединение
+      <span class="live"><span class="d"></span>Защищено</span>
+    </div>
+    <div class="big">20 серверов</div>
+    <div class="cap">В разных странах. Если один недоступен — остаётся выбор, а не тишина.</div>
+    <div class="chips">
+      <span class="chip"><b>0</b> логов активности</span>
+      <span class="chip"><b>∞</b> трафик</span>
+      <span class="chip">до <b>5</b> устройств</span>
+    </div>
+  </div>
+</header>
+
+<section id="what" class="wrap">
+  <h2>Не «ещё один VPN».<br>Инструмент безопасности.</h2>
+  <p class="h2-sub">Сервис построен на собственных серверах и настроен так, чтобы работать стабильно и не собирать о вас лишнего.</p>
+
+  <div class="bento">
+    <div class="tile dark t-wide hero-tile">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2zM9 8V6a3 3 0 016 0v2" stroke-linejoin="round"/></svg></div>
+      <div>
+        <h3>Мы не ведём журнал того, что вы открываете.</h3>
+        <p>Ноль логов вашей активности. Технические данные хранятся минимально — дни, а не годы — и не привязаны к личности.</p>
+      </div>
+    </div>
+    <div class="tile lime t-third">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round"/></svg></div>
+      <div><h3>Своё железо</h3><p>Не перепродажа чужих серверов. Узлы под нашим контролем.</p></div>
+    </div>
+
+    <div class="tile t-third">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+      <div><h3>Открытые сети под защитой</h3><p>Кафе, аэропорты, отели — трафик зашифрован.</p></div>
+    </div>
+    <div class="tile t-third">
+      <div class="ic"><svg viewBox="0 0 24 24"><path d="M13 3L5 13h6l-1 8 8-10h-6l1-8z" stroke-linejoin="round"/></svg></div>
+      <div><h3>Скорость и безлимит</h3><p>Современные протоколы, трафик без ограничений.</p></div>
+    </div>
+    <div class="tile t-third">
+      <div class="ic"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg></div>
+      <div><h3>Сервер для нейросетей</h3><p>Отдельный узел для зарубежных AI-сервисов.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="uses">
+  <div class="wrap">
+    <h2>Где приватность —<br>не абстракция</h2>
+    <div class="use-grid">
+      <div class="use"><span class="num">01</span><div><h3>Общественные сети</h3><p>Почта и банк с публичного Wi-Fi без риска перехвата.</p></div></div>
+      <div class="use"><span class="num">02</span><div><h3>Удалённая работа</h3><p>Защищённый доступ к рабочим сервисам и ресурсам.</p></div></div>
+      <div class="use"><span class="num">03</span><div><h3>Работа с нейросетями</h3><p>Стабильный доступ к зарубежным AI-платформам.</p></div></div>
+      <div class="use"><span class="num">04</span><div><h3>Защита от слежки</h3><p>Меньше трекеров, знающих каждый ваш шаг в сети.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="pricing" class="wrap">
+  <div class="price-top">
+    <h2>Платишь за устройства,<br>не за «гигабайты»</h2>
+    <span class="price-note">цена за 1 устройство</span>
+  </div>
+
+  <div class="plans">
+    <div class="plan">
+      <div class="per">7 дней</div>
+      <div class="amt">120<span> ₽</span></div>
+      <div class="mo">попробовать</div>
+      <span class="off zero">·</span>
+    </div>
+    <div class="plan">
+      <div class="per">1 месяц</div>
+      <div class="amt">240<span> ₽</span></div>
+      <div class="mo">240 ₽ / мес</div>
+      <span class="off zero">·</span>
+    </div>
+    <div class="plan">
+      <div class="per">3 месяца</div>
+      <div class="amt">648<span> ₽</span></div>
+      <div class="mo">216 ₽ / мес</div>
+      <span class="off">−10%</span>
+    </div>
+    <div class="plan best">
+      <span class="tag">Выгоднее всего</span>
+      <div class="per">6 месяцев</div>
+      <div class="amt">1152<span> ₽</span></div>
+      <div class="mo">192 ₽ / мес</div>
+      <span class="off">−20%</span>
+    </div>
+    <div class="plan">
+      <div class="per">12 месяцев</div>
+      <div class="amt">2016<span> ₽</span></div>
+      <div class="mo">168 ₽ / мес</div>
+      <span class="off">−30%</span>
+    </div>
+  </div>
+
+  <div class="price-foot">
+    <span class="pf"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>3 дня бесплатно</span>
+    <span class="pf"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>До 5 устройств на подписке</span>
+    <span class="pf"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Бонусные дни за друзей</span>
+    <span class="pf"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>Безлимит на всех тарифах</span>
+  </div>
+</section>
+
+<section class="privacy">
+  <div class="wrap">
+    <h2>Нам нечего<br>о вас <span class="mark">рассказать.</span></h2>
+    <p class="lede">Приватность — не строчка в рекламе, а то, как устроена система. Мы не собираем историю посещений и держим технические данные ровно столько, сколько нужно серверам для работы.</p>
+    <div class="pp-grid">
+      <div class="pp">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 00-10 0v2H6a2 2 0 00-2 2v9a2 2 0 002 2h12a2 2 0 002-2v-9a2 2 0 00-2-2z" stroke-linejoin="round"/></svg></div>
+        <h3>Без журнала посещений</h3>
+        <p>Что вы открываете в сети — не пишется и не хранится.</p>
+      </div>
+      <div class="pp">
+        <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke-linejoin="round"/></svg></div>
+        <h3>Своё железо</h3>
+        <p>Серверы под нашим контролем, а не доступ у посредника.</p>
+      </div>
+      <div class="pp">
+        <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Короткое хранение</h3>
+        <p>Технические логи живут дни, а не годы, и без привязки к личности.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="wrap">
+  <h2>Коротко о главном</h2>
+  <div class="faq-wrap">
+    <details open>
+      <summary>Как начать пользоваться?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
+      <p class="ans">Откройте бота в Telegram, активируйте 3 дня бесплатно и выберите устройство — бот пришлёт ссылку и покажет, как подключиться. Пара минут, вручную настраивать ничего не нужно.</p>
+    </details>
+    <details>
+      <summary>На каких устройствах работает?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
+      <p class="ans">iPhone, iPad, Android, Windows, macOS, а также Android TV и приставки. Подойдёт любое приложение с поддержкой подписки — Happ, v2rayTun, Hiddify и другие. Одна подписка — до 5 устройств.</p>
+    </details>
+    <details>
+      <summary>Вы храните логи?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
+      <p class="ans">Мы не ведём журнал вашей активности — что вы открываете, не записывается. Технические данные, нужные для работы серверов, хранятся минимально и не связаны с вашей личностью.</p>
+    </details>
+    <details>
+      <summary>Что с оплатой?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
+      <p class="ans">Цена указана за одно устройство, чем длиннее период — тем дешевле месяц. Начать можно с 7 дней за 120 ₽ или с бесплатного пробного периода. Трафик безлимитный на всех тарифах.</p>
+    </details>
+    <details>
+      <summary>Это законно?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
+      <p class="ans">Да. lrdvpn — сервис шифрования трафика для личной и корпоративной безопасности. Мы работаем в рамках законодательства и не занимаемся ничем, что его нарушает.</p>
+    </details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Три дня бесплатно.<br>Без карты.</h2>
+    <p>Понравится — останетесь. Нет — просто уйдёте.</p>
+    <a class="btn btn-dark" href="https://t.me/lrdVPN_xbot">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.3l-3.3 15.6c-.25 1.1-.9 1.37-1.83.85l-5.05-3.72-2.44 2.35c-.27.27-.5.5-1 .5l.36-5.15L18.1 6.2c.4-.36-.09-.56-.62-.2L6.5 13.06l-4.98-1.56c-1.08-.34-1.1-1.08.23-1.6l19.46-7.5c.9-.33 1.69.2 1.4 1.6z"/></svg>
+      Открыть в Telegram
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-in">
+      <span class="word">lrdvpn<span style="color:var(--lime-bright)">.</span></span>
+      <nav class="foot-nav">
+        <a href="https://t.me/lrdVPN_xbot">Telegram-бот</a>
+        <a href="https://t.me/NewsLrd">Канал</a>
+        <a href="https://telegra.ph/Politika-konfidencialnosti-Lrd-V-08-25">Конфиденциальность</a>
+        <a href="https://telegra.ph/Polzovatelskoe-soglashenie-Lrd-V-08-25">Соглашение</a>
+      </nav>
+    </div>
+    <p class="foot-legal">lrdvpn — сервис шифрования интернет-трафика для приватности и безопасности в сети. Предназначен для защиты личных данных и безопасного доступа к сетевым ресурсам. © <span id="y">2026</span> lrdvpn.</p>
+  </div>
+</footer>
+
+<script>document.getElementById("y").textContent=new Date().getFullYear();</script>
+</body>
+</html>
