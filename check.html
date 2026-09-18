@@ -13,13 +13,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&family=Spline+Sans+Mono:wght@400;500&display=swap">
 <style>
   :root{
-    --paper:#FFFFFF; --bone:#F1F3EB; --panel:#F7F8F2;
-    --ink:#0F1009; --ink-soft:#5c5f52; --ink-faint:#8a8d80;
+    --paper:#FFFFFF; --bone:#F2F3F0; --panel:#F7F8F4;
+    --ink:#0A0B08; --ink-soft:#54574C; --ink-faint:#87897C;
     --lime:#D6FC6E; --lime-deep:#C2F04A; --lime-on:#26370b; --green-ink:#4F8A00;
-    --line:#e3e6dc; --line-soft:#edefE7;
+    --line:#E4E5DE; --line-soft:#EDEFE7;
     --ok:#4F8A00; --ok-bg:#eef6dc; --ok-line:#d3e6a6;
     --warn:#b26a12; --warn-bg:#fbf1e0; --warn-line:#f0d9b2;
-    --night:#0B0C09; --night-ink:#F3F5EC; --night-soft:#a9ac9d;
+    --night:#0B0C09; --night-ink:#F5F6EF; --night-soft:#9A9C8E;
     --radius:18px;
   }
   *{box-sizing:border-box}
@@ -37,8 +37,6 @@
 
   /* hero */
   .hero{padding:52px 0 8px}
-  .eyebrow{font-family:"Spline Sans Mono",monospace;font-size:12px;letter-spacing:.14em;
-    text-transform:uppercase;color:var(--green-ink);font-weight:500;margin:0 0 14px}
   h1{font-size:clamp(30px,6vw,52px);font-weight:900;letter-spacing:-.03em;
     line-height:1.04;margin:0;text-wrap:balance}
   h1 .mark{background:var(--lime);padding:.02em .18em;border-radius:6px}
@@ -50,8 +48,7 @@
   /* verdict card (dark) */
   .verdict{margin:34px 0 0;background:var(--night);color:var(--night-ink);
     border-radius:var(--radius);padding:26px 24px;position:relative;overflow:hidden}
-  .verdict .lbl{font-family:"Spline Sans Mono",monospace;font-size:12px;letter-spacing:.1em;
-    text-transform:uppercase;color:var(--night-soft)}
+  .verdict .lbl{font-size:13px;font-weight:600;color:var(--night-soft);letter-spacing:0}
   .verdict .ipbig{font-size:clamp(30px,7vw,52px);font-weight:800;letter-spacing:-.02em;
     margin:6px 0 2px;font-variant-numeric:tabular-nums;word-break:break-all}
   .verdict .ipbig .dot{color:var(--lime)}
@@ -63,8 +60,9 @@
   .grid{margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(224px,1fr));gap:14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;
     padding:16px 16px 15px;display:flex;flex-direction:column;gap:6px;min-height:104px}
-  .card .k{font-family:"Spline Sans Mono",monospace;font-size:11px;letter-spacing:.06em;
-    text-transform:uppercase;color:var(--ink-faint)}
+  /* Подписи полей — основным шрифтом. Моноширинный оставлен ниже только для
+     самих данных (адреса, значения утечек), где важна ровная ширина знака. */
+  .card .k{font-size:12.5px;font-weight:600;color:var(--ink-faint);letter-spacing:0}
   .card .v{font-size:17px;font-weight:700;letter-spacing:-.01em;word-break:break-word}
   .card .sub{font-size:12.5px;color:var(--ink-soft);margin-top:auto}
   .pill{align-self:flex-start;margin-top:auto;font-size:12px;font-weight:700;
@@ -98,7 +96,26 @@
   .cta p{color:var(--lime-on);font-size:17px;font-weight:600;max-width:46ch;margin:16px auto 24px}
   .btn{display:inline-flex;align-items:center;gap:10px;background:var(--ink);color:var(--lime);
     text-decoration:none;font-weight:800;font-size:18px;padding:16px 28px;border-radius:14px}
+    .btn{position:relative;overflow:hidden;
+    transition:transform .26s cubic-bezier(.2,.8,.2,1), box-shadow .26s ease;
+    box-shadow:0 2px 4px rgba(10,11,8,.18), 0 16px 30px -14px rgba(10,11,8,.55)}
+  .btn:hover{transform:translateY(-3px);
+    box-shadow:0 2px 6px rgba(10,11,8,.22), 0 26px 46px -18px rgba(10,11,8,.6)}
   .btn:active{transform:scale(.98)}
+  /* Единственная зовущая анимация на странице — поэтому и работает. */
+  .btn::after{content:"";position:absolute;top:0;bottom:0;width:36%;left:-40%;
+    background:linear-gradient(100deg,transparent,rgba(214,252,110,.35),transparent);
+    animation:swipe 5s ease-in-out infinite}
+  @keyframes swipe{0%,72%{left:-40%}100%{left:120%}}
+  .cta{position:relative;overflow:hidden}
+  /* Та же точечная фактура, что на тёмных плитах главной. */
+  .cta::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(circle at 1px 1px, rgba(35,51,16,.10) 1px, transparent 0);
+    background-size:28px 28px;
+    -webkit-mask-image:radial-gradient(110% 80% at 50% 0%, #000 10%, transparent 70%);
+    mask-image:radial-gradient(110% 80% at 50% 0%, #000 10%, transparent 70%)}
+  .cta > *{position:relative}
+  @media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
   .cta .fine{color:var(--lime-on);font-size:13px;margin:16px 0 0;opacity:.8}
 
   footer{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--ink-faint);font-size:13px}
@@ -109,9 +126,61 @@
   .card .skel{background:linear-gradient(90deg,#e7e9e1,#f3f5ee,#e7e9e1);background-size:200% 100%}
   @keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
   @media (prefers-reduced-motion:reduce){.skel{animation:none}}
+
+  /* Единый с главной язык: карточки лежат на листе (тень со смещением и
+     размытием), фон держит точечную фактуру, карточки въезжают каскадом. */
+  /* Карточки лежат на белом, поэтому тень должна быть плотнее, чем кажется
+     при подборе на сером фоне: на светлом она съедается почти целиком. */
+  .card, .leak{background:#fff;
+    box-shadow:0 1px 2px rgba(10,11,8,.06), 0 10px 22px -10px rgba(10,11,8,.30),
+      0 26px 50px -24px rgba(10,11,8,.24);
+    transition:transform .32s cubic-bezier(.2,.8,.2,1), box-shadow .32s ease,
+      border-color .32s ease}
+  .card:hover, .leak:hover{transform:translateY(-5px);border-color:#d4d7cc;
+    box-shadow:0 2px 4px rgba(10,11,8,.07), 0 18px 32px -12px rgba(10,11,8,.34),
+      0 40px 70px -28px rgba(10,11,8,.30)}
+  .verdict{box-shadow:0 2px 6px rgba(0,0,0,.3), 0 26px 50px -24px rgba(0,0,0,.6)}
+
+  .prog{position:fixed;top:0;left:0;right:0;height:3px;z-index:50;
+    background:var(--lime);transform:scaleX(0);transform-origin:0 50%;
+    will-change:transform;pointer-events:none}
+  body{position:relative}
+  body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:radial-gradient(circle at 1px 1px, rgba(10,11,8,.07) 1px, transparent 0);
+    background-size:26px 26px;
+    -webkit-mask-image:radial-gradient(120% 70% at 50% 0%, #000 8%, transparent 65%);
+    mask-image:radial-gradient(120% 70% at 50% 0%, #000 8%, transparent 65%)}
+  body > *{position:relative;z-index:1}
+
+  /* Появление привязано к ПРОКРУТКЕ, а не к загрузке. Первая версия
+     запускалась сразу при открытии страницы — карточки лежат ниже экрана,
+     и вся анимация отыгрывала до того, как до них доходил взгляд. */
+  .reveal{opacity:0}
+  .reveal.in{opacity:1;animation:rise .72s cubic-bezier(.16,.84,.28,1)
+    calc(var(--i,0)*70ms) backwards}
+  @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.965);filter:blur(6px)}
+    60%{filter:blur(0)}
+    to{opacity:1;transform:none;filter:none}}
+
+  /* Световое пятно под курсором — тот же приём, что на главной. */
+  .card, .leak{position:relative;overflow:hidden;isolation:isolate}
+  .card::before, .leak::before{content:"";position:absolute;inset:0;z-index:-1;
+    opacity:0;transition:opacity .35s ease;pointer-events:none;
+    background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),
+      rgba(79,138,0,.12), transparent 62%)}
+  .card:hover::before, .leak:hover::before{opacity:1}
+
+  @media (prefers-reduced-motion:reduce){
+    .reveal{opacity:1}
+    .reveal.in{animation:none}
+    .card:hover, .leak:hover{transform:none}
+  }
+
 </style>
 </head>
 <body>
+
+<div class="prog" id="prog" aria-hidden="true"></div>
 
 <div class="wrap">
   <div class="topbar">
@@ -120,7 +189,6 @@
   </div>
 
   <header class="hero">
-    <p class="eyebrow">Диагностика приватности</p>
     <h1>Проверьте, что о вас <span class="mark">видит сеть</span></h1>
     <p class="lede">Каждый сайт, к которому вы подключаетесь, видит эти данные о вас. Мы просто показываем их — без регистрации.</p>
     <div class="privnote">🔒 Всё считается прямо в браузере. Мы ничего не сохраняем.</div>
@@ -133,14 +201,14 @@
   </div>
 
   <div class="grid" id="grid">
-    <div class="card"><div class="k">Провайдер / сеть</div><div class="v" id="isp"><span class="skel"></span></div><div class="sub" id="asn"></div></div>
-    <div class="card"><div class="k">Местоположение по IP</div><div class="v" id="loc"><span class="skel"></span></div><div class="sub" id="loc2"></div></div>
-    <div class="card"><div class="k">Часовой пояс IP</div><div class="v" id="tzip"><span class="skel"></span></div></div>
-    <div class="card"><div class="k">Часовой пояс браузера</div><div class="v" id="tzbr"></div><span class="pill neutral" id="tzpill">проверяем…</span></div>
-    <div class="card"><div class="k">Язык браузера</div><div class="v" id="lang"></div></div>
-    <div class="card"><div class="k">Система и браузер</div><div class="v" id="os"></div><div class="sub" id="ua"></div></div>
-    <div class="card"><div class="k">Экран</div><div class="v" id="scr"></div><div class="sub" id="scr2"></div></div>
-    <div class="card"><div class="k">Куки и Do&nbsp;Not&nbsp;Track</div><div class="v" id="cook"></div><div class="sub" id="dnt"></div></div>
+    <div class="card" style="--i:0"><div class="k">Провайдер / сеть</div><div class="v" id="isp"><span class="skel"></span></div><div class="sub" id="asn"></div></div>
+    <div class="card" style="--i:1"><div class="k">Местоположение по IP</div><div class="v" id="loc"><span class="skel"></span></div><div class="sub" id="loc2"></div></div>
+    <div class="card" style="--i:2"><div class="k">Часовой пояс IP</div><div class="v" id="tzip"><span class="skel"></span></div></div>
+    <div class="card" style="--i:3"><div class="k">Часовой пояс браузера</div><div class="v" id="tzbr"></div><span class="pill neutral" id="tzpill">проверяем…</span></div>
+    <div class="card" style="--i:4"><div class="k">Язык браузера</div><div class="v" id="lang"></div></div>
+    <div class="card" style="--i:5"><div class="k">Система и браузер</div><div class="v" id="os"></div><div class="sub" id="ua"></div></div>
+    <div class="card" style="--i:6"><div class="k">Экран</div><div class="v" id="scr"></div><div class="sub" id="scr2"></div></div>
+    <div class="card" style="--i:7"><div class="k">Куки и Do&nbsp;Not&nbsp;Track</div><div class="v" id="cook"></div><div class="sub" id="dnt"></div></div>
   </div>
 
   <h2 class="section-h">Утечки реального адреса</h2>
@@ -353,6 +421,51 @@
     setTimeout(function(){ try{pc.close();}catch(_){} finish(); }, 2600);
   }
   webrtc();
+})();
+</script>
+
+<script>
+/* Появление по прокрутке, пятно под курсором и полоса прогресса.
+   Своё, без библиотек: страницу открывают в том числе без доступа к сети
+   целиком, и скрипт с чужого домена означал бы страницу без анимаций. */
+(function () {
+  var reduce = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var items = document.querySelectorAll(".card, .leak, .verdict, .cta");
+  Array.prototype.forEach.call(items, function (el) {
+    el.classList.add("reveal");
+    var sibs = el.parentNode ? el.parentNode.children : [el];
+    el.style.setProperty("--i", Math.min(Array.prototype.indexOf.call(sibs, el), 5));
+  });
+
+  if (reduce || !("IntersectionObserver" in window)) {
+    Array.prototype.forEach.call(items, function (el) { el.classList.add("in"); });
+  } else {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: .12 });
+    Array.prototype.forEach.call(items, function (el) { io.observe(el); });
+  }
+
+  document.addEventListener("pointermove", function (ev) {
+    var el = ev.target.closest && ev.target.closest(".card, .leak");
+    if (!el) return;
+    var r = el.getBoundingClientRect();
+    el.style.setProperty("--mx", ((ev.clientX - r.left) / r.width * 100) + "%");
+    el.style.setProperty("--my", ((ev.clientY - r.top) / r.height * 100) + "%");
+  }, { passive: true });
+
+  var bar = document.getElementById("prog");
+  function prog() {
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    bar.style.transform = "scaleX(" + (h > 0 ? window.scrollY / h : 0) + ")";
+  }
+  if (bar) { window.addEventListener("scroll", prog, { passive: true }); prog(); }
 })();
 </script>
 </body>
