@@ -79,7 +79,10 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
 .top .btn{padding:10px 20px; font-size:15px}
 @media(max-width:680px){.top nav a.nl{display:none}}
 
-.hero{padding:84px 0 48px; position:relative}
+/* Только вертикальные отступы, и не сокращением: `padding:84px 0 48px`
+   перебивало боковые поля .wrap (та же специфичность, правило ниже), и на
+   телефоне первый экран упирался в края. Та же ловушка, что была у секций. */
+.hero{padding-top:78px; padding-bottom:44px; position:relative}
 .hero h1{font-size:clamp(44px,9vw,96px); font-weight:800; letter-spacing:-.02em; line-height:1.12}
 .hero .lede{font-size:clamp(18px,2.3vw,23px); color:var(--ink-2); max-width:46ch; margin:38px 0 0; font-weight:500; line-height:1.5}
 .hero-cta{display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-top:40px}
@@ -188,28 +191,18 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
    Три приёма: появление при прокрутке, подъём под курсором и световое
    пятно, которое идёт за мышью. Всё отключается при prefers-reduced-motion. */
 
-/* 1. Появление при прокрутке. Каскад задаётся переменной --i на элементе. */
-/* Появление сделано КЛЮЧЕВЫМИ КАДРАМИ, а не transition — и это принципиально.
-   На transition карточка не анимировалась вовсе: у неё же висит .lift со
-   своим transition на transform, и он перебивал переход появления. Внешне
-   это выглядело как мгновенная подстановка блока — «топорно».
-   Анимация с transition не конфликтует, поэтому оба эффекта живут рядом.
-   Заливка backwards (а не both) намеренно: после проигрыша элемент
-   возвращается в обычный каскад, иначе фиксированный transform из кадров
-   заблокировал бы подъём под курсором. */
-.reveal{opacity:0}
-.reveal.in{opacity:1;
-  animation:rise .8s cubic-bezier(.16,.84,.28,1) calc(var(--i,0) * 85ms) backwards}
-@keyframes rise{
-  from{opacity:0; transform:translateY(32px) scale(.96); filter:blur(8px)}
-  60%{filter:blur(0)}
-  to{opacity:1; transform:none; filter:none}}
+/* 1. РАСКЛАДЫВАНИЕ ПО ПОЛОЖЕНИЮ ПРОКРУТКИ, а не по таймеру.
+   Прежняя версия срабатывала один раз по наблюдателю и проигрывала кадры по
+   времени: отсюда и запаздывание (каждая карточка ждала свои 85мс), и то, что
+   обратная прокрутка ничего не возвращала — всё уже «открыто».
 
-/* Заголовки — сдержаннее: только подъём, без масштаба и размытия. */
-.reveal-t{opacity:0}
-.reveal-t.in{opacity:1;
-  animation:rise-t .65s cubic-bezier(.16,.84,.28,1) backwards}
-@keyframes rise-t{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:none}}
+   Теперь прогресс считает скрипт: у каждой сетки одно значение 0…1, зависящее
+   от того, насколько она вошла в экран, а карточки разбирают его со сдвигом
+   по индексу. Ряд раскладывается как одна конструкция и складывается обратно
+   при движении вверх. Смещение задаётся инлайном из скрипта — здесь только
+   исходное состояние. */
+.deck > *{will-change:transform, opacity}
+.rv{opacity:0}
 
 /* 2. Подъём под курсором. Мягкая пружина, тень уходит глубже — карточка
       читается как поднятая над листом, а не просто сдвинутая. */
@@ -271,8 +264,7 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
 .notg-card .btn:hover{transform:translateY(-2px); box-shadow:0 14px 30px -14px rgba(214,252,110,.5)}
 
 @media (prefers-reduced-motion: reduce){
-  .reveal, .reveal-t{opacity:1}
-  .reveal.in, .reveal-t.in{animation:none}
+  .rv{opacity:1 !important; transform:none !important}
   .no-tg .dot-wrap i::after, .notg-card .btn::after{animation:none}
   .lift, .glow::before, .status .big{transition:none; animation:none}
   .lift:hover{transform:none}
@@ -331,34 +323,6 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
 @keyframes nudge{0%,60%,100%{transform:translateY(0)}75%{transform:translateY(4px)}}
 @media (prefers-reduced-motion: reduce){.more svg{animation:none}}
 
-/* Схема дышит: по пунктирным связям идёт поток, по двум маршрутам бегут
-   пакеты, кольца вокруг узла медленно расходятся. Скорости РАЗНЫЕ и не
-   кратные друг другу — иначе всё синхронизируется и читается как один
-   мигающий блок. */
-.routes .ln.dash{animation:flow 9s linear infinite}
-.routes .ln.dash.slow{animation-duration:14s; animation-direction:reverse}
-@keyframes flow{to{stroke-dashoffset:-100}}
-
-.routes .ring{transform-box:fill-box; transform-origin:center;
-  animation:breathe 6.5s ease-in-out infinite}
-.routes .ring.r2{animation-duration:8.5s; animation-delay:-2s}
-@keyframes breathe{
-  0%,100%{transform:scale(1); opacity:.9}
-  50%{transform:scale(1.13); opacity:.45}}
-
-.routes .nd.on{transform-box:fill-box; transform-origin:center;
-  animation:blip 5.5s ease-in-out infinite}
-.routes .nd.on.b2{animation-duration:7.5s; animation-delay:-3s}
-@keyframes blip{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
-
-.routes .pkt{fill:var(--lime); stroke:var(--lime-on); stroke-width:1}
-
-@media (prefers-reduced-motion: reduce){
-  .routes .ln.dash, .routes .ring, .routes .nd.on{animation:none}
-  /* Движение по траектории задано в самом SVG и через CSS не гасится —
-     поэтому пакеты просто убираем. */
-  .routes .pkt{display:none}
-}
 
 /* ===== ФОНОВЫЕ ДЕТАЛИ ======================================================
    Всё рисуется CSS и встроенным SVG: страницу открывают из РФ без обхода,
@@ -375,26 +339,6 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
   mask-image:radial-gradient(130% 85% at 50% 4%, #000 12%, transparent 72%)}
 .tex > *{position:relative; z-index:1}
 
-/* 2. Схема маршрута в пустом правом поле первого экрана. Это не абстрактный
-      орнамент: узлы и линии — то, чем сервис и является. Статична намеренно —
-      движущихся акцентов на странице уже достаточно, и ещё один превратил бы
-      их в мельтешение. */
-.routes{position:absolute; top:96px; right:-40px; width:520px; height:440px;
-  z-index:0; pointer-events:none; opacity:.75}
-.routes .ln{stroke:rgba(10,11,8,.13); stroke-width:1.5; fill:none;
-  stroke-linecap:round}
-.routes .ln.dash{stroke-dasharray:3 7}
-.routes .nd{fill:#fff; stroke:rgba(10,11,8,.2); stroke-width:1.5}
-.routes .nd.on{fill:var(--lime); stroke:var(--lime-on); stroke-width:1.2}
-.routes .hub{fill:var(--ink); stroke:none}
-.routes .ring{fill:none; stroke:rgba(10,11,8,.12); stroke-width:1.2}
-/* Схему исключаем: у неё своё абсолютное позиционирование, и общее правило
-   с той же специфичностью, объявленное ниже, сбрасывало бы его в relative —
-   схема уезжала на место заголовка. */
-.hero > *:not(.routes){position:relative; z-index:1}
-/* Ниже 1180px схема начинает подпирать лид-абзац — там она просто не нужна,
-   свободного поля справа уже нет. */
-@media(max-width:1180px){.routes{display:none}}
 
 /* 3. На тёмных плитах — та же сетка, но светлая и ещё тише: на чёрном любой
       узор набирает контраст быстрее, чем кажется при подборе. */
@@ -431,6 +375,25 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
    scroll-margin-top отодвигает точку остановки ровно на её высоту плюс
    небольшой зазор — иначе заголовок раздела оказывается под шапкой. */
 #what, #pricing, #notg, #faq{scroll-margin-top:88px}
+
+/* Правое поле первого экрана раньше закрывала декоративная схема из линий
+   и точек. Это было лечение симптома: пустота там от того, что карточка
+   «20 серверов» стояла ПОД текстом, а не рядом. Теперь она в правой колонке —
+   место занято содержанием, которое к тому же связано со следующим разделом.
+   Декорация удалена, а не улучшена. */
+.hero-grid{display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);
+  gap:26px 54px; align-items:center}
+.hero-grid .status{margin-top:0; max-width:none}
+/* Колонка вдвое уже прежней полосы — прежние 96px заголовка в неё не
+   помещались и рвали строку по слогам. */
+.hero-grid h1{font-size:clamp(40px,4.9vw,70px)}
+.hero-grid .lede{font-size:clamp(17px,1.5vw,20px); margin:26px 0 0}
+.hero-grid .hero-cta{margin-top:30px}
+@media(max-width:940px){
+  .hero-grid{grid-template-columns:1fr; gap:34px; align-items:start}
+  .hero-grid h1{font-size:clamp(42px,9vw,86px)}
+  .hero-grid .status{margin-top:4px}
+}
 
 section{padding:58px 0}
 
@@ -559,6 +522,18 @@ details[open] summary .pm{background:var(--lime)}
 details[open] summary .pm svg{transform:rotate(45deg); stroke:var(--lime-on)}
 details .ans{margin:0 0 24px; color:var(--ink-2); font-size:16px; font-weight:500; max-width:74ch; line-height:1.55}
 
+/* Нативный <details> раскрывается мгновенно: переход по высоте к нему не
+   применить, потому что содержимое просто появляется в потоке. Поэтому
+   раскрытием управляет скрипт (ниже), а здесь — только то, что ему нужно:
+   ответ живёт в обёртке, высоту которой и анимируем. */
+.ans-wrap{overflow:hidden}
+details summary{-webkit-tap-highlight-color:transparent}
+summary .pm svg{transition:transform .32s cubic-bezier(.2,.8,.2,1), stroke .2s}
+details[open] summary .pm{background:var(--lime)}
+@media (prefers-reduced-motion: reduce){
+  summary .pm svg{transition:none}
+}
+
 .final{background:var(--lime); text-align:center}
 .final h2{max-width:16ch; margin:0 auto; font-size:clamp(34px,6vw,64px); color:var(--ink)}
 .final p{color:var(--lime-on); font-size:19px; font-weight:600; margin:18px auto 32px; max-width:40ch}
@@ -591,32 +566,8 @@ footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
 </div>
 
 <header class="hero wrap">
-  <svg class="routes" viewBox="0 0 520 440" aria-hidden="true" focusable="false">
-    <path class="ln" d="M96 74 C 190 96, 246 150, 262 218"/>
-    <path class="ln" d="M262 218 C 300 150, 372 118, 448 126"/>
-    <path class="ln dash" d="M262 218 C 210 284, 150 306, 82 300"/>
-    <path class="ln" d="M262 218 C 318 282, 376 300, 440 288"/>
-    <path class="ln dash slow" d="M262 218 C 250 300, 268 362, 320 402"/>
-    <path class="ln dash slow" d="M96 74 C 240 30, 372 52, 448 126"/>
-    <circle class="ring" cx="262" cy="218" r="26"/>
-    <circle class="ring r2" cx="262" cy="218" r="40"/>
-    <circle class="hub" cx="262" cy="218" r="7"/>
-    <circle class="nd on" cx="96" cy="74" r="6.5"/>
-    <circle class="nd on b2" cx="448" cy="126" r="6.5"/>
-    <circle class="nd" cx="82" cy="300" r="5.5"/>
-    <circle class="nd" cx="440" cy="288" r="5.5"/>
-    <circle class="nd" cx="320" cy="402" r="5.5"/>
-    <circle class="pkt" r="3.5">
-      <animateMotion dur="7s" repeatCount="indefinite" keyPoints="0;1"
-        keyTimes="0;1" calcMode="spline" keySplines="0.45 0 0.55 1"
-        path="M96 74 C 190 96, 246 150, 262 218"/>
-    </circle>
-    <circle class="pkt" r="3" opacity=".8">
-      <animateMotion dur="9.5s" begin="-3s" repeatCount="indefinite"
-        calcMode="spline" keySplines="0.45 0 0.55 1" keyPoints="0;1" keyTimes="0;1"
-        path="M262 218 C 300 150, 372 118, 448 126"/>
-    </circle>
-  </svg>
+  <div class="hero-grid">
+   <div class="hero-copy">
   <h1>Твой трафик —<br><span class="mark">только твой.</span></h1>
   <p class="lede">Шифрование для тех, кто ценит приватность. Без логов активности, без рекламы, на собственных серверах.</p>
   <div class="hero-cta">
@@ -635,7 +586,9 @@ footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
     <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
 
-  <div class="status">
+   </div>
+
+   <div class="status">
     <div class="status-top">
       <span class="lock"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></span>
       Соединение
@@ -652,6 +605,8 @@ footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
       <span>Собственная инфраструктура</span>
       <span>Обновляется постоянно</span>
     </div>
+  </div>
+
   </div>
 
   <button class="more" id="more" type="button">
@@ -840,23 +795,23 @@ footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
   <div class="faq-wrap">
     <details open>
       <summary>Как начать пользоваться?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
-      <p class="ans">Откройте бота в Telegram, активируйте 3 дня бесплатно и выберите устройство — бот пришлёт ссылку и покажет, как подключиться. Пара минут, вручную настраивать ничего не нужно.</p>
+      <div class="ans-wrap"><p class="ans">Откройте бота в Telegram, активируйте 3 дня бесплатно и выберите устройство — бот пришлёт ссылку и покажет, как подключиться. Пара минут, вручную настраивать ничего не нужно.</p></div>
     </details>
     <details>
       <summary>На каких устройствах работает?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
-      <p class="ans">iPhone, iPad, Android, Windows, macOS, а также Android TV и приставки. Подойдёт любое приложение с поддержкой подписки — Happ, v2rayTun, Hiddify и другие. Одна подписка — до 5 устройств.</p>
+      <div class="ans-wrap"><p class="ans">iPhone, iPad, Android, Windows, macOS, а также Android TV и приставки. Подойдёт любое приложение с поддержкой подписки — Happ, v2rayTun, Hiddify и другие. Одна подписка — до 5 устройств.</p></div>
     </details>
     <details>
       <summary>Вы храните логи?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
-      <p class="ans">Мы не ведём журнал вашей активности — что вы открываете, не записывается. Технические данные, нужные для работы серверов, хранятся минимально и не связаны с вашей личностью.</p>
+      <div class="ans-wrap"><p class="ans">Мы не ведём журнал вашей активности — что вы открываете, не записывается. Технические данные, нужные для работы серверов, хранятся минимально и не связаны с вашей личностью.</p></div>
     </details>
     <details>
       <summary>Что с оплатой?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
-      <p class="ans">Цена указана за одно устройство, чем длиннее период — тем дешевле месяц. Начать можно с 7 дней за 120 ₽ или с бесплатного пробного периода. Трафик безлимитный на всех тарифах.</p>
+      <div class="ans-wrap"><p class="ans">Цена указана за одно устройство, чем длиннее период — тем дешевле месяц. Начать можно с 7 дней за 120 ₽ или с бесплатного пробного периода. Трафик безлимитный на всех тарифах.</p></div>
     </details>
     <details>
       <summary>Это законно?<span class="pm"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg></span></summary>
-      <p class="ans">Да. lrdvpn — сервис шифрования трафика для личной и корпоративной безопасности. Мы работаем в рамках законодательства и не занимаемся ничем, что его нарушает.</p>
+      <div class="ans-wrap"><p class="ans">Да. lrdvpn — сервис шифрования трафика для личной и корпоративной безопасности. Мы работаем в рамках законодательства и не занимаемся ничем, что его нарушает.</p></div>
     </details>
   </div>
 </section>
@@ -907,6 +862,50 @@ footer{background:var(--night); color:var(--night-soft); padding:52px 0 46px}
   </div>
 </div>
 <script>document.getElementById("y").textContent=new Date().getFullYear();</script>
+<script>
+/* Плавное раскрытие вопросов.
+
+   Нативный <details> открывается мгновенно, и переход по высоте к нему не
+   применяется. Поэтому перехватываем клик: открытие — ставим open и
+   проигрываем высоту от нуля к фактической; закрытие — наоборот, и только
+   ПОСЛЕ анимации снимаем open, иначе содержимое исчезло бы на первом кадре.
+   Высота меряется каждый раз: ответы разной длины, а на телефоне ещё и
+   переносятся иначе. */
+(function () {
+  var reduce = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var EASE = "cubic-bezier(.2,.8,.2,1)", DUR = 340;
+
+  Array.prototype.forEach.call(document.querySelectorAll(".faq-wrap details"), function (d) {
+    var sum = d.querySelector("summary"), box = d.querySelector(".ans-wrap");
+    if (!sum || !box) return;
+    var anim = null;
+
+    sum.addEventListener("click", function (e) {
+      e.preventDefault();
+      if (anim) anim.cancel();
+
+      if (!d.open) {
+        d.open = true;
+        if (reduce) return;
+        var h = box.scrollHeight;
+        anim = box.animate(
+          [{ height: "0px", opacity: 0 }, { height: h + "px", opacity: 1 }],
+          { duration: DUR, easing: EASE }
+        );
+      } else {
+        if (reduce) { d.open = false; return; }
+        var from = box.getBoundingClientRect().height;
+        anim = box.animate(
+          [{ height: from + "px", opacity: 1 }, { height: "0px", opacity: 0 }],
+          { duration: DUR, easing: EASE }
+        );
+        anim.onfinish = function () { d.open = false; anim = null; };
+      }
+    });
+  });
+})();
+</script>
 <script>
 /* Полоса прогресса и подсказка «ниже есть ещё». Обе про одно: длинный лендинг
    без них выглядит закончившимся на первом экране. */
@@ -972,76 +971,159 @@ function lrdCookiesAllowed() {
 </script>
 
 <script>
-/* Появление при прокрутке + световое пятно. Своё, без библиотек. */
+/* Раскладывание колоды по прокрутке + световое пятно. Без библиотек.
+
+   Карточки стартуют СЛОЖЕННЫМИ друг на друге — каждая смещена в положение
+   первой — и по мере входа сетки в экран разъезжаются по своим местам.
+   Прогресс непрерывный и считается от положения прокрутки, поэтому движение
+   обратимо: вниз колода раскладывается, вверх складывается обратно.
+
+   Сдвиг по индексу делает так, что карточки выходят одна из-под другой, а не
+   разлетаются разом. Текстовые блоки (заголовки, шаги) складывать в стопку
+   бессмысленно — им оставлен простой подъём. */
 (function () {
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Кому что достаётся. Карточки получают все три эффекта, заголовки — только подъём.
-  var cards = document.querySelectorAll(".tile, .plan, .pp, .use, .notg-card, .status, .notg-steps li");
-  Array.prototype.forEach.call(cards, function (el) {
-    el.classList.add("reveal");
-    // Каскад считаем ВНУТРИ своей сетки, а не сквозной нумерацией по странице:
-    // иначе нижние блоки копят задержку и выезжают с опозданием в полсекунды.
-    var sibs = el.parentNode ? el.parentNode.children : [el];
-    el.style.setProperty("--i", Math.min(Array.prototype.indexOf.call(sibs, el), 5));
-    if (el.classList.contains("use") || el.parentNode.classList.contains("notg-steps")) return;
-    el.classList.add("lift");
-    // Световое пятно — только там, где ждут действия: тарифы, карточка
-    // триала, карточка серверов. На справочных плитках оно спорит с ними.
-    if (el.classList.contains("plan") || el.classList.contains("notg-card") ||
-        el.classList.contains("status")) {
-      el.classList.add("glow");
-    }
-  });
+  var decks = [];
+  function collect(sel, stacked) {
+    Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) {
+      var kids = Array.prototype.filter.call(el.children, function (k) {
+        return k.nodeType === 1;
+      });
+      if (kids.length < 2) return;
+      kids.forEach(function (k) { k.classList.add("rv"); });
+      el.classList.add("deck");
+      decks.push({ box: el, kids: kids, stacked: stacked, offs: null });
+    });
+  }
+  collect(".bento, .plans, .use-grid, .pp-grid", true);
+  collect(".sec-head, .notg-steps, .faq-wrap", false);
 
-  // Заголовки и подзаголовки — сдержанный подъём, чтобы блок не появлялся разом.
   Array.prototype.forEach.call(
-    document.querySelectorAll("section h2, .h2-sub, .privacy .lede, .notg .lede"),
-    function (el) { el.classList.add("reveal-t"); });
+    document.querySelectorAll(".tile, .plan, .pp, .notg-card, .status"),
+    function (el) {
+      el.classList.add("lift");
+      if (el.classList.contains("plan") || el.classList.contains("notg-card") ||
+          el.classList.contains("status")) el.classList.add("glow");
+    }
+  );
 
-  if (reduce || !("IntersectionObserver" in window)) {
-    Array.prototype.forEach.call(document.querySelectorAll(".reveal, .reveal-t"), function (el) {
-      el.classList.add("in");
-    });
-    return;
+  if (reduce) return;
+
+  var SHIFT = 0.12, measured = false, running = false;
+
+  // Плавность даёт не кривая, а ЗАТУХАНИЕ: положение колоды не приравнивается
+  // к прокрутке, а догоняет её долями. Колесо и трекпад шлют события рывками —
+  // при прямой привязке эти рывки видны один в один. С затуханием карточки
+  // продолжают доезжать после остановки пальца, и движение читается плавным.
+  var DAMP = 0.17;
+
+  // Мягкий старт и мягкая остановка: у прежней кривой начало было резким.
+  function ease(t) { return t * t * (3 - 2 * t); }
+
+  function measure() {
+    for (var d = 0; d < decks.length; d++) {
+      var deck = decks[d];
+      if (!deck.stacked) { deck.offs = null; continue; }
+      for (var i = 0; i < deck.kids.length; i++) deck.kids[i].style.transform = "";
+      var base = deck.kids[0].getBoundingClientRect();
+      deck.offs = deck.kids.map(function (k) {
+        var r = k.getBoundingClientRect();
+        return { dx: base.left - r.left, dy: base.top - r.top };
+      });
+    }
+    measured = true;
   }
 
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (!e.isIntersecting) return;
-      e.target.classList.add("in");
-      io.unobserve(e.target);   // один раз: мигание при прокрутке назад раздражает
-    });
-  }, { rootMargin: "0px 0px -12% 0px", threshold: .12 });
-  Array.prototype.forEach.call(document.querySelectorAll(".reveal, .reveal-t"), function (el) {
-    io.observe(el);
+  function target(deck) {
+    var vh = window.innerHeight, r = deck.box.getBoundingClientRect();
+    /* Диапазон СПЕЦИАЛЬНО короткий и ранний.
+
+       Было растянуто на 82% экрана, и раскладывание заканчивалось, когда верх
+       сетки доходил до 10% высоты окна — то есть раздел уже занимал весь
+       экран, а карточки всё ещё лежали друг на друге. Читалось как незагрузка.
+
+       Теперь: 0 — верх сетки на нижней кромке экрана, 1 — поднялся до 55%.
+       Карточки успевают разложиться ДО того, как раздел заполнил экран. */
+    var p = (vh - r.top - vh * 0.04) / (vh * 0.41);
+    return p < 0 ? 0 : p > 1 ? 1 : p;
+  }
+
+  function render(deck, p) {
+    var n = deck.kids.length, total = 1 + SHIFT * (n - 1);
+    for (var i = 0; i < n; i++) {
+      var el = deck.kids[i];
+      var local = p * total - SHIFT * i;
+      local = local < 0 ? 0 : local > 1 ? 1 : local;
+
+      if (local >= 1) {
+        if (el.classList.contains("rv")) {
+          el.classList.remove("rv");
+          el.style.transform = "";
+          el.style.opacity = "";
+          el.style.zIndex = "";
+        }
+        continue;
+      }
+      el.classList.add("rv");
+      var k = ease(local), back = 1 - k;
+
+      if (deck.offs) {
+        var o = deck.offs[i];
+        el.style.zIndex = String(n - i);
+        el.style.opacity = Math.min(1, k * 1.45);
+        el.style.transform =
+          "translate3d(" + (o.dx * back).toFixed(2) + "px," +
+          (o.dy * back).toFixed(2) + "px,0) scale(" +
+          (1 - 0.05 * back).toFixed(4) + ") rotate(" +
+          ((i % 2 ? -1.1 : 1.1) * back).toFixed(3) + "deg)";
+      } else {
+        el.style.opacity = k;
+        el.style.transform = "translate3d(0," + (back * 22).toFixed(2) + "px,0)";
+      }
+    }
+  }
+
+  function frame() {
+    if (!measured) measure();
+    var moving = false;
+    for (var d = 0; d < decks.length; d++) {
+      var deck = decks[d], t = target(deck);
+      if (deck.cur === undefined) deck.cur = t;
+      var diff = t - deck.cur;
+      if (Math.abs(diff) < 0.0008) {
+        deck.cur = t;
+      } else {
+        deck.cur += diff * DAMP;
+        moving = true;
+      }
+      render(deck, deck.cur);
+    }
+    // Петля живёт только пока что-то едет — иначе кадры жглись бы впустую
+    // и грели батарею на телефоне.
+    running = moving;
+    if (moving) requestAnimationFrame(frame);
+  }
+
+  function onScroll() {
+    if (running) return;
+    running = true;
+    requestAnimationFrame(frame);
+  }
+  function onResize() { measured = false; onScroll(); }
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize);
+  // Шрифты меняют высоты, а с ними и все смещения.
+  window.addEventListener("load", onResize);
+  // В скрытой вкладке кадры не выдаются: страница, открытая в фоне, осталась
+  // бы сложенной до первой прокрутки.
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) onScroll();
   });
+  frame();
 
-  // Счётчик серверов: цифра добегает до значения, когда карточка попала в кадр.
-  // Мелочь, но статичное число в такой карточке выглядит как картинка.
-  var counter = document.querySelector("[data-count]");
-  if (counter) {
-    var done = false;
-    new IntersectionObserver(function (es, obs) {
-      if (!es[0].isIntersecting || done) return;
-      done = true; obs.disconnect();
-      // Счёт идёт с единицы, а не с нуля: «0 серверов» на долю секунды —
-      // ровно противоположное тому, что карточка должна сообщать.
-      // 1.8с вместо 0.9: на девятистах миллисекундах цифры смазываются
-      // в мельтешение, за которым не читается сам счёт.
-      var to = +counter.getAttribute("data-count"), from = 1,
-          t0 = performance.now(), dur = 1800;
-      counter.textContent = from;   // сбрасываем только здесь, см. комментарий выше
-      (function step(now) {
-        var k = Math.min((now - t0) / dur, 1);
-        var eased = 1 - Math.pow(1 - k, 3);          // резкий старт, мягкая остановка
-        counter.textContent = Math.round(from + (to - from) * eased);
-        if (k < 1) requestAnimationFrame(step);
-      })(t0);
-    }, { threshold: .5 }).observe(counter);
-  }
-
-  // Пятно света за курсором. Пишем проценты в CSS-переменные, рисует CSS.
   document.addEventListener("pointermove", function (ev) {
     var el = ev.target.closest && ev.target.closest(".glow");
     if (!el) return;
