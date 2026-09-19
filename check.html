@@ -116,7 +116,10 @@
     mask-image:radial-gradient(110% 80% at 50% 0%, #000 10%, transparent 70%)}
   .cta > *{position:relative}
   @media (prefers-reduced-motion:reduce){.btn::after{animation:none}}
-  .cta .fine{color:var(--lime-on);font-size:13px;margin:16px 0 0;opacity:.8}
+  /* margin ОБЯЗАТЕЛЬНО с auto по бокам: .cta p выше центрирует блок через
+     margin:16px auto 24px, а сокращение с нулями это auto убивало — текст
+     шириной 46ch прижимался влево при центрированных строках внутри. */
+  .cta .fine{color:var(--lime-on);font-size:13px;margin:16px auto 0;opacity:.8}
 
   footer{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--ink-faint);font-size:13px}
   footer nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:12px}

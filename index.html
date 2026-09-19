@@ -201,7 +201,6 @@ h1,h2,h3{margin:0; font-weight:800; letter-spacing:-.02em; line-height:1.06; tex
    по индексу. Ряд раскладывается как одна конструкция и складывается обратно
    при движении вверх. Смещение задаётся инлайном из скрипта — здесь только
    исходное состояние. */
-.deck > *{will-change:transform, opacity}
 .rv{opacity:0}
 
 /* 2. Подъём под курсором. Мягкая пружина, тень уходит глубже — карточка
@@ -1012,20 +1011,34 @@ function lrdCookiesAllowed() {
   if (reduce) return;
 
   var SHIFT = 0.12, measured = false, running = false;
-
-  // Плавность даёт не кривая, а ЗАТУХАНИЕ: положение колоды не приравнивается
-  // к прокрутке, а догоняет её долями. Колесо и трекпад шлют события рывками —
-  // при прямой привязке эти рывки видны один в один. С затуханием карточки
-  // продолжают доезжать после остановки пальца, и движение читается плавным.
   var DAMP = 0.17;
 
-  // Мягкий старт и мягкая остановка: у прежней кривой начало было резким.
+  /* На телефоне раскладывание УПРОЩАЕТСЯ до подъёма с прозрачностью.
+     Две причины. Первая — производительность: поворот и масштаб у полутора
+     десятков карточек одновременно на мобильном GPU дают заметные рывки.
+     Вторая — смысл: в одну колонку «колода» складывается в вертикальную
+     стопку, где приём попросту не читается. */
+  var simple = window.matchMedia("(max-width: 860px)").matches;
+
   function ease(t) { return t * t * (3 - 2 * t); }
 
+  function absTop(el) {
+    var y = 0;
+    for (var n = el; n; n = n.offsetParent) y += n.offsetTop;
+    return y;
+  }
+
+  /* Геометрию меряем ОДИН РАЗ и запоминаем положение в документе.
+     Раньше каждый кадр вызывался getBoundingClientRect на всех сетках —
+     это заставляет браузер пересчитывать раскладку по 60 раз в секунду.
+     На десктопе незаметно, на телефоне это и были рывки. Теперь в кадре
+     только арифметика от scrollY. */
   function measure() {
+    simple = window.matchMedia("(max-width: 860px)").matches;
     for (var d = 0; d < decks.length; d++) {
       var deck = decks[d];
-      if (!deck.stacked) { deck.offs = null; continue; }
+      deck.top = absTop(deck.box);
+      if (!deck.stacked || simple) { deck.offs = null; continue; }
       for (var i = 0; i < deck.kids.length; i++) deck.kids[i].style.transform = "";
       var base = deck.kids[0].getBoundingClientRect();
       deck.offs = deck.kids.map(function (k) {
@@ -1034,20 +1047,6 @@ function lrdCookiesAllowed() {
       });
     }
     measured = true;
-  }
-
-  function target(deck) {
-    var vh = window.innerHeight, r = deck.box.getBoundingClientRect();
-    /* Диапазон СПЕЦИАЛЬНО короткий и ранний.
-
-       Было растянуто на 82% экрана, и раскладывание заканчивалось, когда верх
-       сетки доходил до 10% высоты окна — то есть раздел уже занимал весь
-       экран, а карточки всё ещё лежали друг на друге. Читалось как незагрузка.
-
-       Теперь: 0 — верх сетки на нижней кромке экрана, 1 — поднялся до 55%.
-       Карточки успевают разложиться ДО того, как раздел заполнил экран. */
-    var p = (vh - r.top - vh * 0.04) / (vh * 0.41);
-    return p < 0 ? 0 : p > 1 ? 1 : p;
   }
 
   function render(deck, p) {
@@ -1063,10 +1062,19 @@ function lrdCookiesAllowed() {
           el.style.transform = "";
           el.style.opacity = "";
           el.style.zIndex = "";
+          // Слой отпускаем: держать его после анимации незачем, а на
+          // телефоне лишние слои съедают память.
+          el.style.willChange = "";
+          el._wc = 0;
         }
         continue;
       }
       el.classList.add("rv");
+      // Слой включаем по ФАКТУ движения, а не в момент добавления класса:
+      // класс «rv» ставится всем карточкам ещё при сборке, поэтому привязка
+      // к нему не срабатывала ни разу — и браузер анимировал без слоя,
+      // пересобирая кадр заново. На телефоне это и давало рывки.
+      if (!el._wc) { el.style.willChange = "transform, opacity"; el._wc = 1; }
       var k = ease(local), back = 1 - k;
 
       if (deck.offs) {
@@ -1080,28 +1088,29 @@ function lrdCookiesAllowed() {
           ((i % 2 ? -1.1 : 1.1) * back).toFixed(3) + "deg)";
       } else {
         el.style.opacity = k;
-        el.style.transform = "translate3d(0," + (back * 22).toFixed(2) + "px,0)";
+        el.style.transform = "translate3d(0," + (back * 18).toFixed(2) + "px,0)";
       }
     }
   }
 
   function frame() {
     if (!measured) measure();
-    var moving = false;
+    var vh = window.innerHeight, sy = window.pageYOffset, moving = false;
     for (var d = 0; d < decks.length; d++) {
-      var deck = decks[d], t = target(deck);
+      var deck = decks[d];
+      // Сетки далеко за пределами экрана не считаем вовсе.
+      var rel = deck.top - sy;
+      if (rel > vh * 1.4 || rel < -vh * 3) {
+        if (deck.cur !== undefined && deck.cur >= 1) continue;
+      }
+      var t = (vh - rel - vh * 0.04) / (vh * 0.41);
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
       if (deck.cur === undefined) deck.cur = t;
       var diff = t - deck.cur;
-      if (Math.abs(diff) < 0.0008) {
-        deck.cur = t;
-      } else {
-        deck.cur += diff * DAMP;
-        moving = true;
-      }
+      if (Math.abs(diff) < 0.0008) deck.cur = t;
+      else { deck.cur += diff * DAMP; moving = true; }
       render(deck, deck.cur);
     }
-    // Петля живёт только пока что-то едет — иначе кадры жглись бы впустую
-    // и грели батарею на телефоне.
     running = moving;
     if (moving) requestAnimationFrame(frame);
   }
