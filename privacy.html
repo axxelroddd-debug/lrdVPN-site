@@ -4,24 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Политика конфиденциальности — lrdvpn</title>
+<link rel="preload" href="/assets/fonts/golos.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/lrd.css">
+<script defer src="/assets/lrd.js"></script>
 <style>
-  :root{color-scheme:light}
-  body{font-family:-apple-system,system-ui,"Segoe UI",Roboto,Arial,sans-serif;
-        color:#0A0B08;background:#fff;margin:0;line-height:1.62}
-  .wrap{max-width:720px;margin:0 auto;padding:36px 20px 80px}
-  a.back{display:inline-block;color:#4F8A00;text-decoration:none;font-weight:700;
-          font-size:14px;margin-bottom:8px}
-  h1{font-size:clamp(24px,5vw,30px);margin:16px 0 2px;letter-spacing:-.01em}
-  .meta{color:#8a8d84;font-size:13px;margin:0 0 26px}
-  h2{font-size:18px;margin:30px 0 8px}
-  p{margin:10px 0}
-  footer{margin-top:52px;padding-top:20px;border-top:1px solid #eceee8;
-          font-size:13px;color:#8a8d84}
-  footer a{color:#4F8A00;text-decoration:none}
+  .doc{max-width:720px;margin:0 auto;padding:36px 20px 80px;line-height:1.62}
+  a.back{display:inline-block;color:var(--green-ink);text-decoration:none;font-weight:700;font-size:14px;margin-bottom:8px;min-height:44px;line-height:44px}
+  .doc h1{font-size:clamp(24px,5vw,30px);margin:16px 0 2px;letter-spacing:-.01em;line-height:1.2}
+  .meta{color:var(--ink-2);font-size:13px;margin:0 0 26px}
+  .doc h2{font-size:18px;margin:30px 0 8px}
+  .doc p{margin:10px 0}
+  .doc a:not(.back){color:var(--green-ink)}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="top"><div class="wrap">
+<a class="word" href="/">lrdvpn<span class="dot">.</span></a>
+<nav class="nav" aria-label="Разделы"><a href="/#how">Как работает</a><a href="/#pricing">Цены</a><a href="/#notg">Без Telegram</a><a href="/#faq">Вопросы</a><a href="https://my.lrdvpn.shop">Кабинет</a><a class="btn btn-ink" href="https://t.me/lrdVPN_xbot">Открыть в Telegram</a></nav>
+</div></header>
+<main class="doc">
   <a class="back" href="/">← lrdvpn</a>
   <h1>Политика конфиденциальности</h1>
   <p class="meta">Сервис Lrd V · lrdvpn.shop</p>
@@ -84,13 +85,11 @@
   <h2>12. Контакты</h2>
   <p>По всем вопросам, включая запрос на удаление данных и жалобы:</p>
   <p>Telegram: @lrdvpn_help</p>
-  <footer>© <span id="y">2026</span> lrdvpn ·
-    <a href="/privacy.html">Конфиденциальность</a> ·
-    <a href="/terms.html">Соглашение</a> ·
-    <a href="/soglasie.html">Согласие на ПД</a> ·
-    <a href="/">на главную</a>
-  </footer>
-</div>
-<script>document.getElementById("y").textContent=new Date().getFullYear();</script>
+</main>
+<footer class="footer wrap">
+<span class="word">lrdvpn<span class="dot">.</span></span>
+<nav aria-label="Ссылки"><a href="/check.html">Что видит сеть о вас</a><a href="https://t.me/lrdVPN_xbot">Telegram-бот</a><a href="https://my.lrdvpn.shop">Личный кабинет</a><a href="https://t.me/NewsLrd">Канал</a><a href="/privacy.html">Конфиденциальность</a><a href="/terms.html">Соглашение</a><a href="/soglasie.html">Согласие на обработку ПД</a></nav>
+<p>lrdvpn — сервис шифрования интернет-трафика для приватности и безопасности в сети. Предназначен для защиты личных данных и безопасного доступа к сетевым ресурсам. © <span id="y">2026</span> lrdvpn.</p>
+</footer>
 </body>
 </html>
